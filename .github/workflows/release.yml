@@ -14,6 +14,7 @@ jobs:
       - name: Build module zip
         run: |
           VERSION=$(grep "^version=" module/module.prop | cut -d= -f2)
+          cp main/docs/Banner.jpg module/banner.png
           cd module && zip -r "../FastCharger-v${VERSION}.zip" . -x "*.DS_Store"
       - uses: actions/upload-artifact@v4
         with:
