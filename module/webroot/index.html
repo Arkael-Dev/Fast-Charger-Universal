@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=480, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 
 <title>FAST CHARGER MONITOR PRO</title>
 
@@ -1294,6 +1294,15 @@ async function tanyaArkaelAI(){
   }
   btn.disabled=false; btn.textContent='Tanya';
 }
+
+function fitLayar(){
+  var w=window.innerWidth||480;
+  var scale=Math.min(1,w/480);
+  var c=document.querySelector('.container');
+  if(c){c.style.transform='scale('+scale+')';c.style.transformOrigin='top center';}
+}
+window.addEventListener('resize',fitLayar);
+setTimeout(fitLayar,100);
 </script>
 </body>
 </html>
