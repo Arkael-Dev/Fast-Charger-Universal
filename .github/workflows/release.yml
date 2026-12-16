@@ -1,0 +1,27 @@
+name: Release Fast Charger Universal
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build module zip
+        run: |
+          VERSION=$(grep "^version=" module/module.prop | cut -d= -f2)
+          cd module && zip -r "../FastCharger-v${VERSION}.zip" . -x "*.DS_Store"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FastCharger-module
+          path: FastCharger-*.zip
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: FastCharger-*.zip
+          generate_release_notes: true
