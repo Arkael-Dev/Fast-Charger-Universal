@@ -1208,7 +1208,7 @@ function execAsync(cmd){
     var cb='arkaelCb'+Date.now()+Math.floor(Math.random()*1000000);
     window[cb]=function(errno,stdout,stderr){delete window[cb];resolve(stdout||'');};
     try{
-      var r=ksu.exec(cmd,{},cb);
+      var r=ksu.exec(cmd,JSON.stringify({}),cb);
       if(r&&r.stdout!==undefined){delete window[cb];resolve(r.stdout||'');}
       else if(typeof r==='string'){delete window[cb];resolve(r);}
     }catch(e){delete window[cb];reject(e);}
@@ -1241,6 +1241,23 @@ async function updateMonitorAsync(){
 }
 setInterval(updateMonitorAsync,2000);
 setTimeout(updateMonitorAsync,300);
+
+async function aiCall(prompt){
+  var payload={model:'arkael-ai',messages:[{role:'user',content:prompt}],stream:false};
+  try{
+    var resp=await fetch('https://arkaelcliper.us.ci/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer ARKAEL-GRATIS'},body:JSON.stringify(payload)});
+    var j=await resp.json();
+    var t=j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
+    if(t)return t;
+    throw new Error('jawaban kosong');
+  }catch(e){
+    var body=JSON.stringify(payload);
+    var cmd="curl -s -m 60 https://arkaelcliper.us.ci/v1/chat/completions -H 'Content-Type: application/json' -H 'Authorization: Bearer ARKAEL-GRATIS' --data-binary '"+body.replace(/'/g,"'\\''")+"'";
+    var res=await execAsync(cmd);
+    var j2=JSON.parse(res);
+    return j2&&j2.choices&&j2.choices[0]&&j2.choices[0].message&&j2.choices[0].message.content;
+  }
+}
 async function analisaPengisianAI(){
   var btn=document.getElementById('ai-pantau-btn');
   var out=document.getElementById('ai-pantau-hasil');
@@ -1250,11 +1267,7 @@ async function analisaPengisianAI(){
     await updateMonitorAsync();
     var b=window.__arkaelBat||{cap:0,temp:0,cur:0,volt:0,status:''};
     var prompt='Kamu Arkael AI pantau pengisian daya. Data baterai sekarang: persen '+b.cap+'%, suhu '+b.temp+'C, arus '+b.cur+'mA, tegangan '+b.volt+'mV, status '+b.status+'. Analisa singkat maksimal 3 kalimat Bahasa Indonesia: apakah aman atau terlalu panas, dan saran supaya ngecas cepat tapi tidak panas.';
-    var payload=JSON.stringify({model:'arkael-ai',messages:[{role:'user',content:prompt}],stream:false});
-    var cmd="curl -s -m 60 https://arkaelcliper.us.ci/v1/chat/completions -H 'Content-Type: application/json' -H 'Authorization: Bearer ARKAEL-GRATIS' -d '"+payload.replace(/'/g,"'\\''")+"'";
-    var res=await execAsync(cmd);
-    var j=JSON.parse(res);
-    var text=j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
+    var text=await aiCall(prompt);
     out.textContent=text||'AI belum memberi jawaban, coba lagi sebentar.';
   }catch(e){
     out.textContent='Gagal menganalisa: '+e.message;
@@ -1274,11 +1287,7 @@ async function tanyaArkaelAI(){
     await updateMonitorAsync();
     var b=window.__arkaelBat||{cap:0,temp:0,cur:0,volt:0,status:''};
     var prompt='Kamu Arkael AI yang ditanam di modul Fast Charger Universal. Data baterai sekarang: persen '+b.cap+'%, suhu '+b.temp+'C, arus '+b.cur+'mA, tegangan '+b.volt+'mV, status '+b.status+'. Jawab pertanyaan pengguna singkat Bahasa Indonesia: '+q;
-    var payload=JSON.stringify({model:'arkael-ai',messages:[{role:'user',content:prompt}],stream:false});
-    var cmd="curl -s -m 60 https://arkaelcliper.us.ci/v1/chat/completions -H 'Content-Type: application/json' -H 'Authorization: Bearer ARKAEL-GRATIS' -d '"+payload.replace(/'/g,"'\\''")+"'";
-    var res=await execAsync(cmd);
-    var j=JSON.parse(res);
-    var text=j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
+    var text=await aiCall(prompt);
     out.textContent=text||'AI belum memberi jawaban, coba lagi sebentar.';
   }catch(e){
     out.textContent='Gagal bertanya: '+e.message;
