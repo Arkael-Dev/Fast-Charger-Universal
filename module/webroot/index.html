@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+<title>FAST CHARGER MONITOR PRO</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    -webkit-tap-highlight-color:transparent;
+}
+
+:root{
+    --bg:#060816;
+    --card:#101527cc;
+    --card2:#131b31cc;
+    --line:rgba(255,255,255,.08);
+    --text:#ffffff;
+    --muted:#8d95b3;
+    --blue:#1da1ff;
+    --cyan:#00e1ff;
+    --green:#00ff9d;
+    --purple:#8f6bff;
+    --red:#ff4f6d;
+    --shadow:0 15px 60px rgba(0,0,0,.45);
+}
+
+html{
+    scroll-behavior:smooth;
+}
+
+body{
+    font-family:'Inter',sans-serif;
+    background:
+    radial-gradient(circle at top left,#10203f 0%,transparent 35%),
+    radial-gradient(circle at top right,#0a3d62 0%,transparent 30%),
+    radial-gradient(circle at bottom,#07111f 0%,#05060d 65%);
+    color:#fff;
+    min-height:100vh;
+    overflow-x:hidden;
+    padding:18px;
+    padding-bottom:130px;
+    position:relative;
+}
+
+body::before{
+    content:'';
+    position:fixed;
+    inset:0;
+    background:
+    linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);
+    background-size:22px 22px;
+    pointer-events:none;
+    opacity:.25;
+}
+
+.container{
+    max-width:480px;
+    margin:auto;
+}
+
+.header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:20px;
+}
+
+.header h1{
+    font-size:34px;
+    font-weight:900;
+    background:linear-gradient(135deg,#fff,#8fd6ff,#00e1ff);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.header p{
+    color:var(--muted);
+    font-size:13px;
+    margin-top:4px;
+    font-weight:600;
+}
+
+.live{
+    padding:10px 14px;
+    border-radius:999px;
+    background:rgba(0,255,157,.12);
+    border:1px solid rgba(0,255,157,.35);
+    color:#7fffc5;
+    font-size:12px;
+    font-weight:800;
+    animation:pulse 2s infinite;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.live .material-icons {
+    font-size: 14px;
+}
+
+@keyframes pulse{
+    0%,100%{
+        box-shadow:0 0 0 rgba(0,255,157,0);
+    }
+    50%{
+        box-shadow:0 0 20px rgba(0,255,157,.5);
+    }
+}
+
+.main-card{
+    position:relative;
+    overflow:hidden;
+    background:linear-gradient(180deg,var(--card),var(--card2));
+    border:1px solid rgba(255,255,255,.06);
+    border-radius:38px;
+    padding:24px;
+    backdrop-filter:blur(20px);
+    box-shadow:var(--shadow);
+    margin-bottom:20px;
+}
+
+.main-card::before{
+    content:'';
+    position:absolute;
+    width:320px;
+    height:320px;
+    background:radial-gradient(circle,rgba(0,225,255,.18),transparent 70%);
+    top:-120px;
+    right:-100px;
+    animation:floatGlow 6s ease-in-out infinite;
+}
+
+@keyframes floatGlow{
+    0%,100%{
+        transform:translateY(0);
+    }
+    50%{
+        transform:translateY(20px);
+    }
+}
+
+.top-status{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:25px;
+}
+
+.status-chip{
+    padding:10px 16px;
+    border-radius:999px;
+    font-size:12px;
+    font-weight:800;
+    letter-spacing:1px;
+    background:rgba(0,255,157,.12);
+    border:1px solid rgba(0,255,157,.35);
+    color:#7fffc5;
+    animation:chargePulse 2s infinite;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.status-chip .material-icons {
+    font-size: 16px;
+}
+
+.power-mode{
+    font-size:13px;
+    font-weight:800;
+    color:#8fd6ff;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.circle-wrapper{
+    position:relative;
+    width:280px;
+    height:280px;
+    margin:auto;
+    margin-bottom:25px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+}
+
+.circle-wave{
+    position:absolute;
+    inset:0;
+    border-radius:50%;
+    border:2px solid rgba(0,225,255,.08);
+    animation:wave 4s linear infinite;
+}
+
+.circle-wave:nth-child(2){
+    animation-delay:1.5s;
+}
+
+.circle-wave:nth-child(3){
+    animation-delay:3s;
+}
+
+@keyframes wave{
+    0%{
+        transform:scale(.85);
+        opacity:0;
+    }
+    50%{
+        opacity:1;
+    }
+    100%{
+        transform:scale(1.25);
+        opacity:0;
+    }
+}
+
+.progress-ring{
+    position:absolute;
+    width:100%;
+    height:100%;
+    transform:rotate(-90deg);
+}
+
+.progress-ring circle{
+    fill:none;
+    stroke-linecap:round;
+}
+
+.progress-bg{
+    stroke:rgba(255,255,255,.06);
+    stroke-width:16;
+}
+
+.progress-bar{
+    stroke:url(#ringGradient);
+    stroke-width:16;
+    stroke-dasharray:754;
+    stroke-dashoffset:754;
+    /* Perbaikan: Menghapus drop-shadow yang menyebabkan kotak bayangan */
+    /* Menggunakan glow yang lebih aman untuk browser mobile */
+    filter: drop-shadow(0 0 8px rgba(0, 225, 255, 0.6));
+    transition:1s;
+}
+
+.battery-center{
+    position:relative;
+    z-index:10;
+    text-align:center;
+}
+
+.battery-percent{
+    font-size:88px;
+    font-weight:900;
+    line-height:1;
+    letter-spacing:-4px;
+    background:linear-gradient(180deg,#fff,#8edfff);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+}
+
+.battery-percent span{
+    font-size:36px;
+}
+
+.battery-mini{
+    margin-top:8px;
+    color:#8fd6ff;
+    font-size:13px;
+    font-weight:700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+}
+
+.mini-stats{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:14px;
+}
+
+.mini-box{
+    background:rgba(255,255,255,.04);
+    border:1px solid rgba(255,255,255,.06);
+    border-radius:24px;
+    padding:18px;
+    backdrop-filter:blur(14px);
+}
+
+.mini-label{
+    color:var(--muted);
+    font-size:11px;
+    font-weight:700;
+    margin-bottom:10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.mini-label .material-icons {
+    font-size: 14px;
+}
+
+.mini-value{
+    font-size:24px;
+    font-weight:800;
+}
+
+.blue{color:#7bd0ff;}
+.orange{color:#ffc777;}
+.green{color:#72ffc1;}
+.red{color:#ff8ca0;}
+
+.section{
+    background:rgba(255,255,255,.04);
+    border:1px solid rgba(255,255,255,.06);
+    border-radius:30px;
+    padding:22px;
+    margin-bottom:18px;
+    backdrop-filter:blur(18px);
+    box-shadow:var(--shadow);
+}
+
+.section-title{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin-bottom:18px;
+}
+
+.dot{
+    width:12px;
+    height:12px;
+    border-radius:50%;
+    background:linear-gradient(135deg,#00e1ff,#00ff9d);
+    box-shadow:0 0 20px rgba(0,225,255,.8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.section-title h2{
+    font-size:16px;
+    font-weight:800;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.info-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:14px 0;
+    border-bottom:1px solid rgba(255,255,255,.05);
+}
+
+.info-row:last-child{
+    border-bottom:none;
+}
+
+.info-label{
+    color:#8993b4;
+    font-size:13px;
+    font-weight:600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.info-label .material-icons {
+    font-size: 16px;
+}
+
+.info-value{
+    font-size:13px;
+    font-weight:800;
+}
+
+.fast-grid{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:14px;
+}
+
+.fast-item{
+    background:rgba(255,255,255,.04);
+    border:1px solid rgba(255,255,255,.06);
+    border-radius:24px;
+    padding:18px;
+}
+
+.fast-label{
+    color:#8993b4;
+    font-size:11px;
+    font-weight:700;
+    margin-bottom:8px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.fast-label .material-icons {
+    font-size: 13px;
+}
+
+.fast-value{
+    font-size:15px;
+    font-weight:800;
+    word-break:break-word;
+}
+
+.buttons{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:12px;
+    margin-bottom:20px;
+}
+
+.action-btn{
+    border:none;
+    border-radius:22px;
+    padding:18px 10px;
+    color:#fff;
+    font-size:11px;
+    font-weight:800;
+    cursor:pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+.action-btn .material-icons {
+    font-size: 20px;
+}
+
+.btn-blue{
+    background:linear-gradient(135deg,#1688ff,#00b7ff);
+}
+
+.btn-purple{
+    background:linear-gradient(135deg,#7a5cff,#9a6bff);
+}
+
+.btn-dark{
+    background:linear-gradient(135deg,#20293f,#111827);
+}
+
+.btn-red{
+    background:linear-gradient(135deg,#ff4f6d,#ff6b81);
+}
+
+/* KHUSUS POWER SELECTION GRID */
+.power-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+}
+
+.watt-button {
+    border: none;
+    border-radius: 20px;
+    padding: 15px 5px;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: all 0.3s ease;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+}
+
+.btn-33w { background: linear-gradient(135deg, #00b894, #55efc4); }
+.btn-45w { background: linear-gradient(135deg, #0984e3, #74b9ff); }
+.btn-67w { background: linear-gradient(135deg, #6c5ce7, #a29bfe); }
+.btn-90w { background: linear-gradient(135deg, #d63031, #ff7675); }
+.btn-120w { background: linear-gradient(135deg, #fdcb6e, #e17055); }
+.btn-auto { background: linear-gradient(135deg, #2d3436, #636e72); }
+
+.watt-button.active, .auto-button.active {
+    background: #fff !important;
+    color: #000 !important;
+    transform: scale(0.95);
+    box-shadow: 0 0 15px rgba(255,255,255,0.3);
+}
+
+.console{
+    background:#070b15;
+    border-radius:30px;
+    border:1px solid rgba(255,255,255,.06);
+    padding:20px;
+    box-shadow:var(--shadow);
+}
+
+.console-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:18px;
+}
+
+.console-header h3{
+    font-size:14px;
+    font-weight:800;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.console-clear{
+    border:none;
+    border-radius:12px;
+    background:rgba(255,255,255,.05);
+    color:#fff;
+    padding:10px 14px;
+    font-size:11px;
+    font-weight:800;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+#console-log{
+    height:240px;
+    overflow-y:auto;
+    font-family:monospace;
+    font-size:12px;
+    line-height:1.7;
+    color:#7fffc8;
+}
+
+.log-entry{
+    padding:10px 14px;
+    margin-bottom:10px;
+    border-radius:16px;
+    background:rgba(255,255,255,.03);
+    border:1px solid rgba(255,255,255,.03);
+}
+
+#status-message {
+    text-align: center;
+    font-weight: 800;
+    margin-bottom: 15px;
+    font-size: 14px;
+    min-height: 20px;
+}
+
+.touched {
+    transform: scale(0.95);
+    opacity: 0.8;
+}
+
+@media(max-width:420px){
+
+    .buttons{
+        grid-template-columns:repeat(2,1fr);
+    }
+
+    .battery-percent{
+        font-size:72px;
+    }
+
+    .circle-wrapper{
+        width:250px;
+        height:250px;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="header">
+<div>
+<h1><span class="material-icons">bolt</span> Fast Charger</h1>
+<p>Advanced Charging Dashboard</p>
+</div>
+
+<div class="live">
+<span class="material-icons">sensors</span> LIVE
+</div>
+</div>
+
+<div class="main-card">
+
+<div class="top-status">
+
+<div id="charging-status" class="status-chip">
+<span class="material-icons">battery_charging_full</span> CHARGING
+</div>
+
+<div id="charge-mode" class="power-mode">
+<span class="material-icons">speed</span> SUPER FAST CHARGING
+</div>
+
+</div>
+
+<div class="circle-wrapper">
+
+<div class="circle-wave"></div>
+<div class="circle-wave"></div>
+<div class="circle-wave"></div>
+
+<svg class="progress-ring" width="280" height="280">
+
+<defs>
+<linearGradient id="ringGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+<stop offset="0%" stop-color="#00ff9d"/>
+<stop offset="50%" stop-color="#00d9ff"/>
+<stop offset="100%" stop-color="#8f6bff"/>
+</linearGradient>
+</defs>
+
+<circle class="progress-bg" cx="140" cy="140" r="120"></circle>
+
+<circle
+id="progress-ring-bar"
+class="progress-bar"
+cx="140"
+cy="140"
+r="120">
+</circle>
+
+</svg>
+
+<div class="battery-center">
+
+<div id="battery-percentage" class="battery-percent">
+0<span>%</span>
+</div>
+
+<div id="charge-type" class="battery-mini">
+<span class="material-icons" style="font-size: 14px;">flash_on</span> FAST CHARGING
+</div>
+
+</div>
+
+</div>
+
+<div class="mini-stats">
+
+<div class="mini-box">
+<div class="mini-label"><span class="material-icons">electric_bolt</span> CURRENT</div>
+<div id="current-value" class="mini-value blue">0 mA</div>
+</div>
+
+<div class="mini-box">
+<div class="mini-label"><span class="material-icons">electrical_services</span> VOLTAGE</div>
+<div id="voltage-value" class="mini-value orange">0 mV</div>
+</div>
+
+<div class="mini-box">
+<div class="mini-label"><span class="material-icons">thermostat</span> TEMP</div>
+<div id="temp-value" class="mini-value red">0°C</div>
+</div>
+
+<div class="mini-box">
+<div class="mini-label"><span class="material-icons">power</span> POWER</div>
+<div id="power-value" class="mini-value green">0W</div>
+</div>
+
+</div>
+
+</div>
+
+<div class="section">
+
+<div class="section-title">
+<div class="dot"></div>
+<h2><span class="material-icons">smartphone</span> Device Information</h2>
+</div>
+
+<div class="info-row">
+<div class="info-label"><span class="material-icons">phone_android</span> MODEL</div>
+<div id="device-model" class="info-value">Loading...</div>
+</div>
+
+<div class="info-row">
+<div class="info-label"><span class="material-icons">ad_units</span> ANDROID</div>
+<div id="android-version" class="info-value">Loading...</div>
+</div>
+
+<div class="info-row">
+<div class="info-label"><span class="material-icons">memory</span> KERNEL</div>
+<div id="kernel-version" class="info-value">Loading...</div>
+</div>
+
+<div class="info-row">
+<div class="info-label"><span class="material-icons">code</span> DEVELOPER</div>
+<div class="info-value">@arqzey</div>
+</div>
+
+</div>
+
+<div class="section">
+
+<div class="section-title">
+<div class="dot"></div>
+<h2><span class="material-icons">monitoring</span> Fast Charge Monitor</h2>
+</div>
+
+<div class="fast-grid">
+
+<div class="fast-item">
+<div class="fast-label"><span class="material-icons">settings_input_usb</span> FASTCHG MODE</div>
+<div id="fastchg-mode" class="fast-value">DETECTING...</div>
+</div>
+
+<div class="fast-item">
+<div class="fast-label"><span class="material-icons">offline_bolt</span> QC TYPE</div>
+<div id="quick-charge-type" class="fast-value">DETECTING...</div>
+</div>
+
+<div class="fast-item">
+<div class="fast-label"><span class="material-icons">usb</span> USB TYPE</div>
+<div id="usb-real-type" class="fast-value">DETECTING...</div>
+</div>
+
+<div class="fast-item">
+<div class="fast-label"><span class="material-icons">high_quality</span> POWER MAX</div>
+<div id="power-max" class="fast-value">67W</div>
+</div>
+
+<div class="fast-item">
+<div class="fast-label"><span class="material-icons">straighten</span> BUS CURRENT</div>
+<div id="bus-current" class="fast-value">0</div>
+</div>
+
+<div class="fast-item">
+<div class="fast-label"><span class="material-icons">vibration</span> BUS VOLTAGE</div>
+<div id="bus-voltage" class="fast-value">0</div>
+</div>
+
+<div class="fast-item">
+<div class="fast-label"><span class="material-icons">battery_saver</span> FG FASTCHARGE</div>
+<div id="fg-fastcharge" class="fast-value">N/A</div>
+</div>
+
+</div>
+
+</div>
+
+<div class="section">
+    <div class="section-title">
+        <div class="dot"></div>
+        <h2><span class="material-icons">tune</span> Power Selection</h2>
+    </div>
+    <div class="power-grid">
+        <button class="auto-button watt-button btn-auto active">
+            <span class="material-icons">settings_backup_restore</span>AUTO
+        </button>
+        <button class="watt-button btn-33w" data-watt="33W">
+            <span class="material-icons">battery_charging_full</span>33W
+        </button>
+        <button class="watt-button btn-45w" data-watt="45W">
+            <span class="material-icons">bolt</span>45W
+        </button>
+        <button class="watt-button btn-67w" data-watt="67W">
+            <span class="material-icons">speed</span>67W
+        </button>
+        <button class="watt-button btn-90w" data-watt="90W">
+            <span class="material-icons">rocket</span>90W
+        </button>
+        <button class="watt-button btn-120w" data-watt="120W">
+            <span class="material-icons">electric_bolt</span>120W
+        </button>
+    </div>
+</div>
+
+<div class="buttons">
+
+<button id="btn-refresh" class="action-btn btn-blue">
+<span class="material-icons">refresh</span> REFRESH
+</button>
+
+<button id="btn-clear-log" class="action-btn btn-dark">
+<span class="material-icons">delete_sweep</span> CLEAR
+</button>
+
+<button id="btn-copy-info" class="action-btn btn-purple">
+<span class="material-icons">content_copy</span> COPY
+</button>
+
+<button id="btn-boost" class="action-btn btn-red">
+<span class="material-icons">rocket_launch</span> BOOST
+</button>
+
+</div>
+
+<div class="buttons">
+    <button id="btn-toggle-fastcharge" class="action-btn btn-blue" data-enabled="false" style="grid-column: span 2; flex-direction: row; gap: 10px;"><span class="material-icons">flash_on</span> AKTIFKAN FAST CHARGE</button>
+    <button id="btn-stop-charging" class="action-btn btn-red" style="grid-column: span 2; flex-direction: row; gap: 10px;"><span class="material-icons">block</span> STOP CHARGING</button>
+</div>
+
+<div id="status-message"></div>
+
+<div class="console">
+
+<div class="console-header">
+
+<h3><span class="material-icons">terminal</span> System Console</h3>
+
+<button class="console-clear" onclick="clearConsole()">
+<span class="material-icons">layers_clear</span> CLEAR
+</button>
+
+</div>
+
+<div id="console-log"></div>
+
+</div>
+
+</div>
+
+<script>
+
+const CONFIG = {
+updateInterval:1000,
+batteryPath:"/sys/class/power_supply/battery",
+qcomPath:"/sys/class/qcom-battery",
+modulePath:"/data/adb/modules/FastCharger",
+usbPath:"/sys/class/power_supply/usb",
+wattageMap:{"33W":3300000,"45W":4500000,"67W":6700000,"90W":9000000,"120W":12000000},
+selectedWattage:"67W"
+};
+
+let PREV_STATUS = "";
+let CHARGER_ENABLED = 1;
+let current_mode = "";
+let previous_mode = "";
+let SELECTED_POWER = "67W";
+let isMonitoring = true;
+
+const readSysfs = (path)=>{
+try{
+const result = ksu.exec(`cat "${path}" 2>/dev/null`);
+if(result && result.stdout !== undefined){ return result.stdout.trim(); }
+if(typeof result === "string"){ return result.trim(); }
+return null;
+}catch(e){ return null; }
+};
+
+const exec = (cmd)=>{
+try{
+const result = ksu.exec(cmd);
+if(result && result.stdout !== undefined){ return result.stdout.trim(); }
+if(typeof result === "string"){ return result.trim(); }
+return null;
+}catch(e){ return null; }
+};
+
+const writeSysfs = (value, path) => {
+    try {
+        const result = ksu.exec(`echo ${value} > ${path} 2>/dev/null`);
+        if (result && result.errno !== undefined) return result.errno === 0;
+        return true;
+    } catch (e) { return false; }
+};
+
+const safeWrite = (value, file) => {
+    if (readSysfs(file) !== null) { writeSysfs(value, file); }
+};
+
+const getCurrentValue = (wattage) => {
+    const cleanWatt = wattage.replace("W", "");
+    return CONFIG.wattageMap[`${cleanWatt}W`] || CONFIG.wattageMap[wattage] || 9000000;
+};
+
+const getChargerPower = () => {
+    const STATUS = readSysfs(`${CONFIG.batteryPath}/status`);
+    if (STATUS !== "Charging") return null;
+    if (readSysfs(`${CONFIG.batteryPath}/charge_type`)) return readSysfs(`${CONFIG.batteryPath}/charge_type`);
+    else return "Fast";
+};
+
+const getChargerWattage = (powerType) => {
+    let WATTAGE = "33W";
+    const CURRENT_MAX = readSysfs(`${CONFIG.batteryPath}/charge_current_max`);
+    const VOLTAGE_MAX = readSysfs(`${CONFIG.batteryPath}/voltage_max_design`);
+    if (CURRENT_MAX && VOLTAGE_MAX) {
+        const currentVal = parseInt(CURRENT_MAX);
+        const voltageVal = parseInt(VOLTAGE_MAX);
+        const WATT = (currentVal * voltageVal) / 1000000000000;
+        if (WATT > 0) WATTAGE = `${Math.round(WATT)}W`;
+    }
+    switch(powerType) {
+        case "Ultra": WATTAGE = "120W"; break;
+        case "Turbo": WATTAGE = "90W"; break;
+        case "Fast": WATTAGE = "67W"; break;
+        case "Normal": WATTAGE = "45W"; break;
+        case "Slow": WATTAGE = "33W"; break;
+    }
+    return WATTAGE;
+};
+
+const enableFastCharge = (wattage) => {
+    const qcom = CONFIG.qcomPath;
+    const bat = CONFIG.batteryPath;
+    const usb = CONFIG.usbPath;
+    const currentValue = getCurrentValue(wattage);
+    SELECTED_POWER = wattage;
+    safeWrite(1, `${qcom}/fg1_fastcharge`);
+    safeWrite(1, `${qcom}/quick_charge_type`);
+    safeWrite(1, `${qcom}/fastchg_mode`);
+    safeWrite(currentValue, `${qcom}/fg1_fcc`);
+    safeWrite(currentValue, `${usb}/current_max`);
+    safeWrite(currentValue, `${usb}/input_current_limit`);
+    safeWrite(currentValue, `${bat}/constant_charge_current`);
+    safeWrite(currentValue, `${bat}/charge_control_limit`);
+    safeWrite(1, `${qcom}/restrict_chg`);
+    safeWrite(0, `${qcom}/restrict_cur`);
+    setTimeout(() => {
+        safeWrite(currentValue, `${usb}/current_max`);
+        safeWrite(currentValue, `${usb}/input_current_limit`);
+        safeWrite(currentValue, `${bat}/constant_charge_current`);
+    }, 1000);
+    updateElement("power-value", wattage);
+};
+
+const disableFastCharge = () => {
+    safeWrite(0, `${CONFIG.batteryPath}/constant_charge_current`);
+    CHARGER_ENABLED = 0;
+    logConsole("⏹️ Fast Charging DISABLED (Manual)");
+    showStatusMessage("⏹️ Charging Stopped", "#ff4757");
+    triggerChargingAnimation(false);
+};
+
+const sendNotification = (title, msg) => {
+    try { ksu.exec(`su -lp 2000 -c "cmd notification post -S bigtext -t '${title}' 'FastCharge' '${msg}'"`); }
+    catch (e) { logConsole(`📢 NOTIF: ${title} - ${msg}`); }
+};
+
+const showStatusMessage = (message, color) => {
+    const el = document.getElementById("status-message");
+    if (el) {
+        el.textContent = message;
+        el.style.color = color;
+        setTimeout(() => { el.textContent = ""; }, 3000);
+    }
+};
+
+const triggerChargingAnimation = (isActive) => {
+    const card = document.querySelector('.main-card');
+    if (card) {
+        if (isActive) card.classList.add('charging-active');
+        else card.classList.remove('charging-active');
+    }
+};
+
+const setActiveWattageButton = (wattage) => {
+    document.querySelectorAll('.watt-button').forEach(btn => btn.classList.remove('active'));
+    document.querySelector('.auto-button')?.classList.remove('active');
+    const targetBtn = document.querySelector(`.watt-button[data-watt="${wattage}"]`);
+    if (targetBtn) targetBtn.classList.add('active');
+    SELECTED_POWER = wattage;
+    logConsole(`⚡ Power Dipilih: ${wattage}`);
+    showStatusMessage(`⚡ Terpilih: ${wattage}`, "#ffa502");
+    updateElement("power-value", wattage);
+};
+
+const updateElement = (id,value)=>{
+    const el = document.getElementById(id);
+    if(el){ el.textContent = value; }
+};
+
+const updateBatteryCircle = (percent)=>{
+    const circle = document.getElementById("progress-ring-bar");
+    const radius = 120;
+    const circumference = 2 * Math.PI * radius;
+    const offset = circumference - (percent / 100) * circumference;
+    circle.style.strokeDashoffset = offset;
+};
+
+const getBatteryInfo = ()=>{
+    const bat = CONFIG.batteryPath;
+    let capacity = parseInt(readSysfs(`${bat}/capacity`) || "0");
+    let status = readSysfs(`${bat}/status`) || "Unknown";
+    let current = readSysfs(`${bat}/current_now`);
+    let voltage = readSysfs(`${bat}/voltage_now`);
+    let temp = readSysfs(`${bat}/temp`);
+    current = current ? Math.abs(parseInt(current) / 1000) : 0;
+    voltage = voltage ? parseInt(voltage) / 1000 : 0;
+    temp = temp ? parseInt(temp) / 10 : 0;
+    current = Math.round(current);
+    voltage = Math.round(voltage);
+    temp = Math.round(temp);
+    let chargeMode = "NOT CHARGING";
+    let chargeType = "DISCONNECTED";
+    if(capacity >= 100){ chargeMode = "FULLY CHARGED"; chargeType = "BATTERY FULL";
+    }else if(status === "Charging"){
+        if(current < 900){ chargeMode = "SLOW CHARGING"; chargeType = "SLOW";
+        }else if(current >= 1000 && current < 2000){ chargeMode = "FAST CHARGING"; chargeType = "FAST";
+        }else if(current >= 2000 && current < 3000){ chargeMode = "QUICK CHARGING"; chargeType = "QUICK";
+        }else{ chargeMode = "SUPER FAST CHARGING"; chargeType = "SUPER FAST"; }
+    }
+    return{ capacity, status, current, voltage, temp, chargeMode, chargeType };
+};
+
+const getQcomInfo = ()=>{
+    const q = CONFIG.qcomPath;
+    let fastchg = readSysfs(`${q}/fastchg_mode`) || "0";
+    let qc = readSysfs(`${q}/quick_charge_type`) || "0";
+    let usb = readSysfs(`${q}/usb_real_type`) || "UNKNOWN";
+    let power = readSysfs(`${q}/power_max`) || "67";
+    let busCurrent = readSysfs(`${q}/bq2597x_bus_current`) || "0";
+    let busVoltage = readSysfs(`${q}/bq2597x_bus_voltage`) || "0";
+    let fgFastcharge = readSysfs(`${q}/fg1_fastcharge`) || "N/A";
+    let fastMode = "DISCONNECTED";
+    if(fastchg === "1"){ fastMode = "SLOW CHAGING"; }
+    if(fastchg === "2"){ fastMode = "FAST MODE"; }
+    if(qc === "4"){ fastMode = "FAST BOSST"; }
+    if(usb.includes("PD")){ fastMode = "CHARGING"; }
+    return{ fastMode, qc, usb, power, busCurrent, busVoltage, fgFastcharge };
+};
+
+const getDeviceInfo = ()=>({
+    model: exec("getprop ro.product.model") || "Unknown",
+    android: exec("getprop ro.build.version.release") || "Unknown",
+    kernel: exec("uname -r") || "Unknown"
+});
+
+const getRealtimePower = (current,voltage)=>{
+    if(current <= 0 || voltage <= 0){ return "0W"; }
+    const watt = ((current / 1000) * (voltage / 1000)).toFixed(1);
+    return `${watt}W`;
+};
+
+const updateDisplay = ()=>{
+    const bi = getBatteryInfo();
+    const qi = getQcomInfo();
+    const di = getDeviceInfo();
+    const watt = getRealtimePower(bi.current, bi.voltage);
+    updateElement("battery-percentage", `${bi.capacity}%`);
+    updateElement("charge-type", bi.chargeType);
+    updateElement("charge-mode", bi.chargeMode);
+    updateElement("current-value", `${bi.current} mA`);
+    updateElement("voltage-value", `${bi.voltage} mV`);
+    updateElement("temp-value", `${bi.temp}°C`);
+    updateElement("power-value", watt);
+    updateElement("device-model", di.model);
+    updateElement("android-version", di.android);
+    updateElement("kernel-version", di.kernel);
+    updateElement("fastchg-mode", qi.fastMode);
+    updateElement("quick-charge-type", `QC ${qi.qc}`);
+    updateElement("usb-real-type", qi.usb);
+    updateElement("power-max", `${qi.power}W`);
+    updateElement("bus-current", qi.busCurrent);
+    updateElement("bus-voltage", qi.busVoltage);
+    updateElement("fg-fastcharge", qi.fgFastcharge);
+
+    const badge = document.getElementById("charging-status");
+    if(bi.capacity >= 100){
+        badge.innerHTML = "<span class='material-icons'>battery_full</span> FULLY CHARGED";
+        badge.style.background = "rgba(0,140,255,.15)"; badge.style.color = "#7bc7ff";
+    }else if(bi.status === "Charging"){
+        badge.innerHTML = "<span class='material-icons'>battery_charging_full</span> CHARGING";
+        badge.style.background = "rgba(0,255,157,.15)"; badge.style.color = "#7fffc5";
+    }else{
+        badge.innerHTML = "<span class='material-icons'>battery_std</span> DISCONNECTED";
+        badge.style.background = "rgba(255,255,255,.08)"; badge.style.color = "#ffffff";
+    }
+
+    updateBatteryCircle(parseInt(bi.capacity));
+
+    if(PREV_STATUS !== bi.status){
+        if(bi.status === "Charging"){
+            logConsole(`${bi.chargeMode} CONNECTED`);
+            const chargerPower = getChargerPower();
+            const chargerWattage = getChargerWattage(chargerPower);
+            const activeWattage = SELECTED_POWER || chargerWattage || "67W";
+            enableFastCharge(activeWattage);
+            logConsole(`[FAST CHARGE ENABLED] Type: ${chargerPower || "Fast"} | Power: ${activeWattage}`);
+            sendNotification("⚡ Fast Charging Active", `📱 ${di.model} | 🔌 ${chargerPower || "Fast"} | 🚀 ${activeWattage}`);
+            CHARGER_ENABLED = 1; triggerChargingAnimation(true);
+        }else{
+            logConsole("CHARGER DISCONNECTED");
+            sendNotification("Charger Disconnected", "Charging stopped");
+            showStatusMessage("🔌 Charger Removed", "#ffa502"); triggerChargingAnimation(false);
+        }
+        PREV_STATUS = bi.status;
+    }
+
+    if(bi.status === "Charging" && PREV_STATUS === "Charging") {
+        const chargerPower = getChargerPower();
+        const chargerWattage = getChargerWattage(chargerPower);
+        const activeWattage = SELECTED_POWER || chargerWattage || "67W";
+        enableFastCharge(activeWattage); 
+    }
+
+    if(bi.capacity >= 100 && bi.status === "Full" && CHARGER_ENABLED === 1){
+        safeWrite(0, `${CONFIG.batteryPath}/constant_charge_current`);
+        logConsole("[BATTERY FULL] Stopping charging...");
+        sendNotification("🔋 Battery Full", "Charging stopped to protect battery");
+        showStatusMessage("🔋 Battery FULL", "#ffa502");
+        CHARGER_ENABLED = 0; triggerChargingAnimation(false);
+    }
+};
+
+const logConsole = (msg)=>{
+    const el = document.getElementById("console-log");
+    const time = new Date().toLocaleTimeString("id-ID", { hour:"2-digit", minute:"2-digit", second:"2-digit" });
+    el.innerHTML += `<div class="log-entry">[${time}] ${msg}</div>`;
+    el.scrollTop = el.scrollHeight;
+};
+
+const clearConsole = ()=>{ document.getElementById("console-log").innerHTML = ""; };
+
+document.getElementById("btn-refresh").addEventListener("click",()=>{ updateDisplay(); logConsole("SYSTEM REFRESHED"); });
+document.getElementById("btn-clear-log").addEventListener("click",()=>{ clearConsole(); logConsole("CONSOLE CLEARED"); });
+document.getElementById("btn-copy-info").addEventListener("click",()=>{
+    const bi = getBatteryInfo(); const di = getDeviceInfo();
+    const text = `FAST CHARGER MONITOR\nMODEL : ${di.model}\nANDROID : ${di.android}\nBATTERY : ${bi.capacity}%\nSTATUS : ${bi.status}\nMODE : ${bi.chargeMode}`;
+    navigator.clipboard.writeText(text); logConsole("SYSTEM INFO COPIED");
+});
+document.getElementById("btn-boost").addEventListener("click",()=>{ document.body.style.filter = "brightness(1.08)"; logConsole("BOOST MODE ENABLED"); });
+
+document.getElementById("btn-toggle-fastcharge")?.addEventListener("click", function() {
+    this.classList.add("touched"); setTimeout(() => this.classList.remove("touched"), 200);
+    const currentState = this.getAttribute("data-enabled");
+    if (currentState === "true") {
+        disableFastCharge(); this.innerHTML = "<span class='material-icons'>flash_on</span> AKTIFKAN FAST CHARGE";
+        this.setAttribute("data-enabled", "false"); this.style.background = "linear-gradient(135deg, #2ed573, #17c964)";
+    } else {
+        const wattage = SELECTED_POWER || "67W"; enableFastCharge(wattage);
+        logConsole(`✅ [FAST CHARGE ENABLED - ${wattage}]`);
+        showStatusMessage(`⚡ Fast Charging ACTIVE (${wattage})`, "#2ed573");
+        this.innerHTML = "<span class='material-icons'>block</span> NONAKTIFKAN FAST CHARGE";
+        this.setAttribute("data-enabled", "true"); this.style.background = "linear-gradient(135deg, #ff4757, #ee3344)";
+    }
+});
+
+document.getElementById("btn-stop-charging")?.addEventListener("click", function() {
+    this.classList.add("touched"); setTimeout(() => this.classList.remove("touched"), 200);
+    safeWrite(0, `${CONFIG.batteryPath}/constant_charge_current`); CHARGER_ENABLED = 0;
+    logConsole("🛑 Charging Dihentikan Manual"); showStatusMessage("🛑 Charging STOPPED", "#ff4757"); triggerChargingAnimation(false);
+});
+
+document.querySelectorAll('.watt-button').forEach(btn => {
+    btn.addEventListener('click', function() {
+        this.classList.add("touched"); setTimeout(() => this.classList.remove("touched"), 200);
+        const watt = this.getAttribute('data-watt'); if (watt) setActiveWattageButton(watt);
+    });
+});
+
+document.querySelector('.auto-button')?.addEventListener('click', function() {
+    this.classList.add("touched"); setTimeout(() => this.classList.remove("touched"), 200);
+    document.querySelectorAll('.watt-button').forEach(b => b.classList.remove('active'));
+    this.classList.add('active'); SELECTED_POWER = null;
+    const chargerPower = getChargerPower(); const autoWattage = getChargerWattage(chargerPower);
+    logConsole(`🤖 Mode AUTO - Terdeteksi: ${autoWattage}`); showStatusMessage(`🤖 AUTO: ${autoWattage}`, "#2ed573");
+    updateElement("power-value", `${autoWattage} (Auto)`);
+});
+
+document.addEventListener("DOMContentLoaded", ()=>{ logConsole("FAST CHARGER DASHBOARD INITIALIZED"); updateDisplay(); setInterval(()=>{ updateDisplay(); },CONFIG.updateInterval); });
+</script>
+
+<div style="margin:16px;padding:16px;border-radius:16px;background:rgba(124,58,237,.15);border:1px solid rgba(124,58,237,.45);color:#fff;font-family:sans-serif">
+  <div style="font-weight:700;font-size:16px;margin-bottom:6px">Arkael AI</div>
+  <div style="font-size:13px;opacity:.85;margin-bottom:12px">Tanya Arkael AI soal suhu baterai, fast charging, dan tips ngecas tidak panas.</div>
+  <a href="https://arkaelai.us.ci" style="display:inline-block;padding:10px 18px;border-radius:999px;background:#7c3aed;color:#fff;text-decoration:none;font-weight:600;font-size:14px">Buka Arkael AI</a>
+</div>
+</body>
+</html>

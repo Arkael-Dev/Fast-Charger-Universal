@@ -1,0 +1,125 @@
+#!/system/bin/sh
+# ============================================
+# UNIVERSAL FAST CHARGER - SERVICE
+# Developer : @arqzey
+# v2.1: thermal guard — arus diturunkan bertahap
+# mengikuti suhu baterai supaya ngecas tidak panas.
+# ============================================
+
+BAT=/sys/class/power_supply/battery
+USB=/sys/class/power_supply/usb
+QCOM=/sys/class/qcom-battery
+
+while [ -z "$(getprop sys.boot_completed)" ]; do
+    sleep 5
+done
+sleep 10
+
+write() {
+    [ -f "$2" ] && echo "$1" > "$2" 2>/dev/null
+}
+
+read_num() {
+    v=$(cat "$1" 2>/dev/null)
+    case "$v" in ''|*[!0-9-]*) echo 0 ;; *) echo "$v" ;; esac
+}
+
+# Batas arus maksimum perangkat (microamp). Baca dari kernel bila ada,
+# kalau tidak ada pakai 5A. Tidak pernah memaksa di atas batas kernel.
+device_max_current() {
+    m=$(read_num "$BAT/charge_current_max")
+    if [ "$m" -gt 500000 ] && [ "$m" -le 12000000 ]; then
+        echo "$m"
+    else
+        echo 5000000
+    fi
+}
+
+# Thermal guard: suhu baterai (temp = persepuluh derajat C)
+#   < 35C      : arus penuh perangkat
+#   35 - 39.9C : maks 4A
+#   40 - 42.9C : maks 3A
+#   43 - 45.9C : maks 2A
+#   >= 46C     : maks 1A (dinginkan dulu)
+# Kapasitas >= 90% juga diturunkan ke maks 2A (taper akhir).
+thermal_limit() {
+    temp=$1
+    cap=$2
+    max=$3
+    limit=$max
+    if [ "$temp" -ge 460 ]; then
+        limit=1000000
+    elif [ "$temp" -ge 430 ]; then
+        limit=2000000
+    elif [ "$temp" -ge 400 ]; then
+        limit=3000000
+    elif [ "$temp" -ge 350 ]; then
+        limit=4000000
+    fi
+    if [ "$cap" -ge 90 ] && [ "$limit" -gt 2000000 ]; then
+        limit=2000000
+    fi
+    [ "$limit" -gt "$max" ] && limit=$max
+    echo "$limit"
+}
+
+apply_limit() {
+    limit=$1
+    # Node universal (power_supply standar)
+    write "$limit" "$BAT/constant_charge_current"
+    write "$limit" "$BAT/charge_control_limit"
+    write "$limit" "$USB/current_max"
+    write "$limit" "$USB/input_current_limit"
+    # Node QCOM/Snapdragon bila ada
+    write "$limit" "$QCOM/fg1_fcc"
+    write 1 "$QCOM/fg1_fastcharge"
+    write 1 "$QCOM/fastchg_mode"
+    # Node MediaTek / vendor lain bila ada
+    write "$limit" /sys/devices/platform/charger/charge_current_limit
+    write "$limit" /sys/class/power_supply/battery/charge_current_limit
+}
+
+send_notification() {
+    su -lp 2000 -c "cmd notification post -S bigtext -t '$1' 'FastCharge' '$2'" >/dev/null 2>&1
+}
+
+MAX_CURRENT=$(device_max_current)
+PREV_STATUS=""
+PREV_LIMIT=0
+FULL_NOTIFIED=0
+
+while true; do
+    STATUS=$(cat "$BAT/status" 2>/dev/null)
+    CAP=$(read_num "$BAT/capacity")
+    TEMP=$(read_num "$BAT/temp")
+
+    if [ "$STATUS" = "Charging" ]; then
+        if [ "$CAP" -ge 100 ]; then
+            if [ "$PREV_LIMIT" != "0" ]; then
+                apply_limit 0
+                PREV_LIMIT=0
+            fi
+            if [ "$FULL_NOTIFIED" = "0" ]; then
+                send_notification "Battery Full" "Charging stopped to protect battery"
+                FULL_NOTIFIED=1
+            fi
+        else
+            FULL_NOTIFIED=0
+            LIMIT=$(thermal_limit "$TEMP" "$CAP" "$MAX_CURRENT")
+            # Tulis ulang hanya bila batas berubah (tidak memaksa tiap detik)
+            if [ "$LIMIT" != "$PREV_LIMIT" ]; then
+                apply_limit "$LIMIT"
+                PREV_LIMIT=$LIMIT
+            fi
+        fi
+        if [ "$PREV_STATUS" != "Charging" ]; then
+            send_notification "Fast Charging Active" "$(getprop ro.product.model) | Battery ${CAP}% | Temp $((TEMP / 10))C"
+        fi
+    else
+        PREV_LIMIT=0
+        FULL_NOTIFIED=0
+    fi
+
+    PREV_STATUS="$STATUS"
+    sleep 5
+done

@@ -1,0 +1,440 @@
+/* ============================================
+   CSS v2.1 - TAMBAHAN FITUR BARU (SESUAI JS)
+   Fitur: Charge Type/Mode | Quick Select | 33W | etc
+   ============================================ */
+
+/* =========================
+   1. WATTAGE 33W BUTTON (MISSING!)
+   JS: wattageMap["33W"] + case "Slow": WATTAGE = "33W"
+   ========================= */
+.watt-button[data-watt="33"] {
+    background: linear-gradient(135deg, #636e72 0%, #2d3436 100%);
+    box-shadow: 0 4px 15px rgba(99, 110, 114, 0.4);
+    border: 1px solid rgba(99, 110, 114, 0.3);
+}
+
+.watt-button[data-watt="33"]:hover {
+    box-shadow: 0 6px 20px rgba(99, 110, 114, 0.6);
+    transform: translateY(-3px);
+}
+
+/* Active state 33W */
+.watt-button[data-watt="33"].active {
+    background: linear-gradient(135deg, #74b9ff 0%, #0984e3 100%) !important;
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.8), 
+                0 8px 25px rgba(9, 132, 227, 0.5) !important;
+}
+
+/* =========================
+   2. CHARGE TYPE DISPLAY 
+   JS: updateElement("charge-type", info.chargeType || chargerPower || "Fast")
+   ========================= */
+#charge-type {
+    display: inline-block;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--accent-orange);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    padding: 8px 18px;
+    background: linear-gradient(135deg, rgba(255, 165, 2, 0.2), rgba(255, 127, 80, 0.15));
+    border-radius: 25px;
+    border: 1px solid rgba(255, 165, 2, 0.4);
+    margin-top: 10px;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+}
+
+#charge-type::before {
+    content: '🔌';
+    margin-right: 6px;
+    font-size: 12px;
+}
+
+#charge-type:hover {
+    background: linear-gradient(135deg, rgba(255, 165, 2, 0.3), rgba(255, 127, 80, 0.25));
+    box-shadow: 0 0 20px rgba(255, 165, 2, 0.3);
+    transform: scale(1.05);
+}
+
+/* =========================
+   3. CHARGE MODE DISPLAY  
+   JS: updateElement("charge-mode", info.chargeMode) // "SUPER FAST" / "FAST BOOST"
+   ========================= */
+#charge-mode {
+    display: block;
+    font-size: 14px;
+    font-weight: 900;
+    color: var(--accent-purple);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    padding: 10px 20px;
+    background: linear-gradient(135deg, rgba(165, 94, 234, 0.2), rgba(136, 84, 208, 0.15));
+    border-radius: 30px;
+    border: 2px solid rgba(165, 94, 234, 0.4);
+    margin-top: 12px;
+    text-align: center;
+    animation: chargeModePulse 2s ease-in-out infinite;
+    position: relative;
+}
+
+#charge-mode::before {
+    content: '⚡';
+    margin-right: 8px;
+    font-size: 16px;
+    animation: boltPulse 1.5s ease-in-out infinite;
+}
+
+@keyframes chargeModePulse {
+    0%, 100% { 
+        box-shadow: 0 0 15px rgba(165, 94, 234, 0.2);
+        border-color: rgba(165, 94, 234, 0.4);
+    }
+    50% { 
+        box-shadow: 0 0 25px rgba(165, 94, 234, 0.5);
+        border-color: rgba(165, 94, 234, 0.7);
+    }
+}
+
+/* Container wrapper untuk charge info (optional) */
+.charge-info-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    margin-top: 18px;
+    padding-top: 18px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* =========================
+   4. QUICK SELECT BUTTONS (setupQuickSelect Function)
+   JS: document.getElementById("btn-33w") / btn-45w / btn-67w / btn-90w / btn-120w
+   ========================= */
+.quick-select-container {
+    margin-bottom: 24px;
+    padding: 20px;
+    background: var(--bg-card);
+    backdrop-filter: blur(20px);
+    border-radius: var(--radius-lg);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: var(--shadow-card);
+    animation: cardFadeInUp 0.6s ease forwards;
+    animation-delay: 0.15s;
+    opacity: 0;
+    animation-fill-mode: forwards;
+}
+
+.quick-select-title {
+    font-size: 12px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 14px;
+    font-weight: 700;
+    text-align: center;
+}
+
+.quick-select-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+}
+
+.btn-quick-select {
+    padding: 14px 8px;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    border: none;
+    border-radius: var(--radius-md);
+    color: white;
+    touch-action: manipulation;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.btn-quick-select:active {
+    transform: scale(0.95);
+}
+
+/* Quick Select Button Colors */
+#btn-33w,
+.btn-quick-select[data-power="33"] {
+    background: linear-gradient(135deg, #636e72 0%, #2d3436 100%);
+    box-shadow: 0 4px 12px rgba(99, 110, 114, 0.35);
+}
+
+#btn-45w,
+.btn-quick-select[data-power="45"] {
+    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    box-shadow: 0 4px 12px rgba(79, 172, 254, 0.35);
+}
+
+#btn-67w,
+.btn-quick-select[data-power="67"] {
+    background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+    box-shadow: 0 4px 12px rgba(17, 153, 142, 0.35);
+}
+
+#btn-90w,
+.btn-quick-select[data-power="90"] {
+    background: linear-gradient(135deg, #f2994a 0%, #f2c94c 100%);
+    box-shadow: 0 4px 12px rgba(242, 153, 74, 0.35);
+}
+
+#btn-120w,
+.btn-quick-select[data-power="120"] {
+    background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+    box-shadow: 0 4px 12px rgba(235, 51, 73, 0.35);
+}
+
+/* Hover effects */
+.btn-quick-select:hover {
+    transform: translateY(-3px);
+    filter: brightness(1.1);
+}
+
+/* Active state untuk quick select */
+.btn-quick-select.active {
+    transform: scale(1.08);
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.9), 
+                0 8px 25px rgba(0, 0, 0, 0.4) !important;
+    animation: quickSelectActive 1.5s infinite;
+    z-index: 10;
+}
+
+@keyframes quickSelectActive {
+    0%, 100% { 
+        box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.9), 
+                    0 8px 25px rgba(0, 0, 0, 0.4);
+    }
+    50% { 
+        box-shadow: 0 0 0 5px rgba(255, 255, 255, 1), 
+                    0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+}
+
+/* =========================
+   5. COPY INFO BUTTON STYLING ENHANCED
+   JS: document.getElementById("btn-copy-info")
+   ========================= */
+#btn-copy-info {
+    position: relative;
+    overflow: hidden;
+}
+
+#btn-copy-info::after {
+    content: '📋';
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 18px;
+    opacity: 0.8;
+}
+
+/* Success state setelah copy */
+#btn-copy-info.copied {
+    background: linear-gradient(135deg, #00b894 0%, #00cec9 100%) !important;
+    animation: copySuccess 0.5s ease;
+}
+
+@keyframes copySuccess {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+}
+
+/* =========================
+   6. ANDROID & KERNEL VERSION SPECIFIC STYLING
+   JS: updateElement("android-version", ...) & updateElement("kernel-version", ...)
+   ========================= */
+#android-version {
+    color: #74b9ff;
+    font-weight: 800;
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 13px;
+}
+
+#android-version::before {
+    content: '🤖 ';
+    font-style: normal;
+}
+
+#kernel-version {
+    color: #ffeaa7;
+    font-weight: 800;
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 12px;
+    word-break: break-all;
+}
+
+#kernel-version::before {
+    content: '🐧 ';
+    font-style: normal;
+}
+
+/* =========================
+   7. DEVELOPER CREDIT ENHANCED
+   JS: updateElement("developer-credit", `@arqzey`)
+   ========================= */
+#developer-credit {
+    color: var(--accent-orange);
+    font-weight: 900;
+    font-size: 15px;
+    text-shadow: 0 0 10px rgba(255, 165, 2, 0.5);
+    animation: developerGlow 2s ease-in-out infinite;
+}
+
+#developer-credit::before {
+    content: '💻 ';
+    font-style: normal;
+}
+
+@keyframes developerGlow {
+    0%, 100% { 
+        text-shadow: 0 0 10px rgba(255, 165, 2, 0.5);
+    }
+    50% { 
+        text-shadow: 0 0 20px rgba(255, 165, 2, 0.9),
+                     0 0 40px rgba(255, 165, 2, 0.3);
+    }
+}
+
+/* =========================
+   8. POWER VALUE DISPLAY (ENHANCED)
+   JS: updateElement("power-value", chargerWattage || SELECTED_POWER || "67W")
+   ========================= */
+#power-value {
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--accent-green);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    position: relative;
+    display: inline-block;
+}
+
+#power-value::after {
+    content: '⚡';
+    margin-left: 6px;
+    font-size: 18px;
+    animation: boltPulse 1.5s ease-in-out infinite;
+}
+
+/* Auto detected power style */
+#power-value:contains('Auto') {
+    color: var(--accent-purple);
+    font-size: 18px;
+}
+
+/* =========================
+   9. NOTIFICATION TOAST (sendNotification Enhancement)
+   JS: sendNotification(title, msg) - fallback logConsole
+   ========================= */
+.notification-toast {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-100px);
+    background: linear-gradient(135deg, rgba(46, 213, 115, 0.95), rgba(23, 201, 100, 0.95));
+    color: white;
+    padding: 16px 28px;
+    border-radius: var(--radius-lg);
+    font-size: 14px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+    z-index: 9999;
+    transition: transform 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    max-width: 90%;
+    text-align: center;
+    backdrop-filter: blur(10px);
+}
+
+.notification-toast.show {
+    transform: translateX(-50%) translateY(0);
+}
+
+.notification-toast.warning {
+    background: linear-gradient(135deg, rgba(255, 165, 2, 0.95), rgba(255, 127, 80, 0.95));
+}
+
+.notification-toast.error {
+    background: linear-gradient(135deg, rgba(255, 71, 87, 0.95), rgba(238, 51, 68, 0.95));
+}
+
+.notification-toast.info {
+    background: linear-gradient(135deg, rgba(30, 144, 255, 0.95), rgba(9, 132, 227, 0.95));
+}
+
+/* =========================
+   10. RESPONSIVE UPDATE UNTUK FITUR BARU
+   ========================= */
+
+/* Small phones - Quick select grid adjust */
+@media screen and (max-width: 380px) {
+    .quick-select-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+    }
+    
+    .btn-quick-select {
+        padding: 12px 6px;
+        font-size: 11px;
+    }
+    
+    #charge-type {
+        font-size: 11px;
+        padding: 6px 14px;
+    }
+    
+    #charge-mode {
+        font-size: 12px;
+        padding: 8px 16px;
+    }
+    
+    #power-value {
+        font-size: 18px;
+    }
+    
+    .charge-info-wrapper {
+        margin-top: 14px;
+        padding-top: 14px;
+    }
+}
+
+/* Medium phones */
+@media screen and (min-width: 381px) and (max-width: 480px) {
+    .quick-select-grid {
+        grid-template-columns: repeat(5, 1fr);
+    }
+}
+
+/* Landscape mode adjustments */
+@media screen and (orientation: landscape) and (max-height: 500px) {
+    .quick-select-container {
+        padding: 12px;
+        margin-bottom: 12px;
+    }
+    
+    .charge-info-wrapper {
+        flex-direction: row;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin-top: 10px;
+        padding-top: 10px;
+    }
+    
+    #charge-type,
+    #charge-mode {
+        margin-top: 0;
+        font-size: 11px;
+    }
+}
